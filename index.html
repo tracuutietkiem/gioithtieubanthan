@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prompt & Productivity — AI Cho Dân Công Sở</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0f;
+      --bg2: #111118;
+      --card: #16161f;
+      --border: #2a2a3a;
+      --accent: #6c63ff;
+      --accent2: #00d4aa;
+      --accent3: #ff6b6b;
+      --text: #e8e8f0;
+      --muted: #7a7a9a;
+      --glow: rgba(108, 99, 255, 0.25);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ── NOISE TEXTURE OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(10, 10, 15, 0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-logo {
+      font-weight: 800;
+      font-size: 1.1rem;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: -0.5px;
+    }
+
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--text); }
+
+    /* ── HERO ── */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 8rem 2rem 4rem;
+      overflow: hidden;
+    }
+
+    .hero-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+    }
+    .orb1 {
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(108,99,255,0.18) 0%, transparent 70%);
+      top: -100px; left: 50%;
+      transform: translateX(-50%);
+    }
+    .orb2 {
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(0,212,170,0.12) 0%, transparent 70%);
+      bottom: 0; right: -100px;
+    }
+    .orb3 {
+      width: 300px; height: 300px;
+      background: radial-gradient(circle, rgba(255,107,107,0.10) 0%, transparent 70%);
+      top: 30%; left: -80px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.4rem 1rem;
+      background: rgba(108, 99, 255, 0.12);
+      border: 1px solid rgba(108, 99, 255, 0.35);
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #a09bff;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+    }
+    .hero-badge .dot {
+      width: 6px; height: 6px;
+      background: var(--accent2);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.3); }
+    }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 7vw, 5.5rem);
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -2px;
+      margin-bottom: 1.5rem;
+      position: relative;
+    }
+
+    .hero h1 .line1 { display: block; color: var(--text); }
+    .hero h1 .line2 {
+      display: block;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 50%, var(--accent3) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-sub {
+      max-width: 640px;
+      font-size: 1.15rem;
+      color: var(--muted);
+      margin-bottom: 2.5rem;
+      line-height: 1.7;
+    }
+    .hero-sub strong { color: var(--text); font-weight: 600; }
+
+    .hero-cta {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .btn-primary {
+      padding: 0.85rem 2rem;
+      background: linear-gradient(135deg, var(--accent), #8b83ff);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 4px 24px rgba(108,99,255,0.4);
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(108,99,255,0.55);
+    }
+
+    .btn-secondary {
+      padding: 0.85rem 2rem;
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      background: rgba(108,99,255,0.08);
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 3rem;
+      margin-top: 4rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .stat { text-align: center; }
+    .stat-num {
+      font-size: 2rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .stat-label { font-size: 0.8rem; color: var(--muted); margin-top: 0.2rem; font-weight: 500; }
+
+    /* ── SECTION SHARED ── */
+    section { padding: 5rem 2rem; position: relative; }
+    .container { max-width: 1100px; margin: 0 auto; }
+    .section-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--accent2);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 0.75rem;
+    }
+    .section-title {
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 800;
+      letter-spacing: -1px;
+      line-height: 1.2;
+      margin-bottom: 1rem;
+    }
+    .section-sub { color: var(--muted); max-width: 560px; font-size: 1rem; line-height: 1.7; }
+
+    /* ── ABOUT ── */
+    .about { background: var(--bg2); }
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: center;
+      margin-top: 3rem;
+    }
+
+    .avatar-wrap {
+      position: relative;
+      display: flex;
+      justify-content: center;
+    }
+    .avatar-ring {
+      width: 280px; height: 280px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2), var(--accent3));
+      padding: 3px;
+      animation: spin-slow 8s linear infinite;
+    }
+    @keyframes spin-slow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .avatar-inner {
+      width: 100%; height: 100%;
+      border-radius: 50%;
+      background: var(--bg2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 6rem;
+    }
+
+    .about-content h3 {
+      font-size: 1.6rem;
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.5px;
+    }
+    .about-role {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      color: var(--accent2);
+      margin-bottom: 1.5rem;
+    }
+    .about-content p { color: var(--muted); line-height: 1.8; margin-bottom: 1rem; font-size: 0.975rem; }
+    .about-content p strong { color: var(--text); }
+
+    .tags-wrap { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.5rem; }
+    .tag {
+      padding: 0.35rem 0.85rem;
+      background: rgba(108,99,255,0.1);
+      border: 1px solid rgba(108,99,255,0.25);
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #a09bff;
+    }
+    .tag.green {
+      background: rgba(0,212,170,0.1);
+      border-color: rgba(0,212,170,0.25);
+      color: #00d4aa;
+    }
+    .tag.red {
+      background: rgba(255,107,107,0.1);
+      border-color: rgba(255,107,107,0.25);
+      color: #ff8f8f;
+    }
+
+    /* ── CONTENT PILLARS ── */
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      margin-top: 3rem;
+    }
+
+    .pillar-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2rem;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+      cursor: default;
+    }
+    .pillar-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, transparent 60%, var(--card-glow, rgba(108,99,255,0.06)) 100%);
+      pointer-events: none;
+    }
+    .pillar-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(108,99,255,0.4);
+      box-shadow: 0 16px 48px rgba(108,99,255,0.15);
+    }
+
+    .pillar-icon {
+      width: 52px; height: 52px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    .pillar-card:nth-child(1) .pillar-icon { background: rgba(108,99,255,0.15); }
+    .pillar-card:nth-child(2) .pillar-icon { background: rgba(0,212,170,0.12); }
+    .pillar-card:nth-child(3) .pillar-icon { background: rgba(255,107,107,0.12); }
+    .pillar-card:nth-child(4) .pillar-icon { background: rgba(255,184,0,0.12); }
+    .pillar-card:nth-child(5) .pillar-icon { background: rgba(0,180,255,0.12); }
+    .pillar-card:nth-child(6) .pillar-icon { background: rgba(200,100,255,0.12); }
+
+    .pillar-card h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.6rem; }
+    .pillar-card p { font-size: 0.875rem; color: var(--muted); line-height: 1.65; }
+
+    /* ── WHO IT'S FOR ── */
+    .audience { background: var(--bg2); }
+    .audience-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.25rem;
+      margin-top: 3rem;
+    }
+    .audience-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+      transition: border-color 0.2s;
+    }
+    .audience-card:hover { border-color: var(--accent2); }
+    .audience-emoji { font-size: 1.8rem; flex-shrink: 0; }
+    .audience-card h4 { font-size: 0.95rem; font-weight: 700; margin-bottom: 0.3rem; }
+    .audience-card p { font-size: 0.825rem; color: var(--muted); line-height: 1.55; }
+
+    /* ── PROMISE / VALUE PROPS ── */
+    .promise-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      margin-top: 3rem;
+    }
+    .promise-item {
+      text-align: center;
+      padding: 2rem 1.5rem;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      background: var(--card);
+    }
+    .promise-num {
+      font-size: 3rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+      margin-bottom: 0.5rem;
+    }
+    .promise-item h4 { font-size: 1rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .promise-item p { font-size: 0.85rem; color: var(--muted); line-height: 1.6; }
+
+    /* ── TERMINAL BLOCK ── */
+    .terminal {
+      background: #0d0d14;
+      border: 1px solid #2a2a3a;
+      border-radius: 16px;
+      overflow: hidden;
+      margin-top: 3rem;
+      max-width: 700px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .terminal-header {
+      padding: 0.75rem 1rem;
+      background: #16161f;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      border-bottom: 1px solid #2a2a3a;
+    }
+    .dot-r { width:10px; height:10px; border-radius:50%; background:#ff5f57; }
+    .dot-y { width:10px; height:10px; border-radius:50%; background:#ffbd2e; }
+    .dot-g { width:10px; height:10px; border-radius:50%; background:#28ca41; }
+    .terminal-title { font-size: 0.75rem; color: var(--muted); margin-left: auto; font-family: 'JetBrains Mono', monospace; }
+    .terminal-body { padding: 1.5rem; font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; line-height: 2; }
+    .t-prompt { color: var(--accent2); }
+    .t-cmd { color: var(--text); }
+    .t-comment { color: var(--muted); }
+    .t-output { color: #a09bff; }
+    .t-success { color: var(--accent2); }
+
+    /* ── CONTACT / CTA ── */
+    .cta-section {
+      text-align: center;
+      background: linear-gradient(135deg, rgba(108,99,255,0.08) 0%, rgba(0,212,170,0.06) 100%);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .cta-section h2 {
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      font-weight: 900;
+      letter-spacing: -1px;
+      margin-bottom: 1rem;
+    }
+    .cta-section p { color: var(--muted); margin-bottom: 2rem; font-size: 1rem; }
+
+    .social-links {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 1.5rem;
+    }
+    .social-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.7rem 1.4rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 600;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .social-btn:hover { border-color: var(--accent); transform: translateY(-2px); }
+
+    /* ── FOOTER ── */
+    footer {
+      padding: 2rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+      border-top: 1px solid var(--border);
+    }
+    footer span { color: var(--accent); }
+
+    /* ── DIVIDER ── */
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border), transparent);
+      margin: 0 auto;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      .about-grid { grid-template-columns: 1fr; text-align: center; }
+      .avatar-wrap { margin-bottom: 2rem; }
+      .pillars-grid { grid-template-columns: 1fr; }
+      .audience-grid { grid-template-columns: 1fr; }
+      .promise-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .hero-stats { gap: 1.5rem; }
+    }
+    @media (max-width: 480px) {
+      .pillars-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Prompt & Productivity</div>
+  <ul class="nav-links">
+    <li><a href="#about">Về Tôi</a></li>
+    <li><a href="#topics">Nội Dung</a></li>
+    <li><a href="#audience">Dành Cho Ai</a></li>
+    <li><a href="#contact">Liên Hệ</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-orb orb1"></div>
+  <div class="hero-orb orb2"></div>
+  <div class="hero-orb orb3"></div>
+
+  <div class="hero-badge">
+    <span class="dot"></span>
+    AI & Tự Động Hóa Cho Dân Văn Phòng
+  </div>
+
+  <h1>
+    <span class="line1">Làm Ít Hơn.</span>
+    <span class="line2">Đạt Nhiều Hơn.</span>
+  </h1>
+
+  <p class="hero-sub">
+    Tôi không dạy lý thuyết AI cao siêu. Tôi chia sẻ
+    <strong>cách một nhà quản lý bận rộn thực sự dùng AI</strong>
+    để tự động hóa công việc — để về nhà đúng giờ.
+  </p>
+
+  <div class="hero-cta">
+    <a href="#topics" class="btn-primary">Khám Phá Nội Dung →</a>
+    <a href="#contact" class="btn-secondary">Kết Nối Ngay</a>
+  </div>
+
+  <div class="hero-stats">
+    <div class="stat">
+      <div class="stat-num">X3</div>
+      <div class="stat-label">Năng suất cá nhân</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">-50%</div>
+      <div class="stat-label">Giờ làm thủ công</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">100%</div>
+      <div class="stat-label">Ứng dụng thực tế</div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="container">
+    <div class="about-grid">
+      <div class="avatar-wrap">
+        <div class="avatar-ring">
+          <div class="avatar-inner">🧠</div>
+        </div>
+      </div>
+      <div class="about-content">
+        <p class="section-tag">// about.me</p>
+        <h3>AI Advanced Practitioner<br/>& Nhà Quản Lý Công Nghệ</h3>
+        <p class="about-role">$ whoami → manager × ai-automation-expert</p>
+        <p>
+          Tôi không phải một lập trình viên nói chuyện code khô khan.
+          Tôi là <strong>một nhà quản lý</strong> — người mỗi ngày phải đối mặt với
+          đống báo cáo, deadline, và cuộc họp không hồi kết.
+        </p>
+        <p>
+          Sự khác biệt: tôi đã tìm ra cách <strong>dùng Local LLM, Python và AI Automation</strong>
+          để biến những việc lặp đi lặp lại thành quy trình tự chạy —
+          giải phóng thời gian cho những việc thực sự quan trọng.
+        </p>
+        <p>
+          Góc nhìn của tôi <strong>gần gũi với dân văn phòng</strong>
+          vì tôi đã sống qua đúng những vấn đề đó.
+        </p>
+        <div class="tags-wrap">
+          <span class="tag">Local LLM</span>
+          <span class="tag">Prompt Engineering</span>
+          <span class="tag green">Python Automation</span>
+          <span class="tag green">Docker</span>
+          <span class="tag red">AI Strategy</span>
+          <span class="tag red">Data Pipeline</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TERMINAL -->
+<section style="padding: 3rem 2rem;">
+  <div class="container">
+    <div class="terminal">
+      <div class="terminal-header">
+        <div class="dot-r"></div>
+        <div class="dot-y"></div>
+        <div class="dot-g"></div>
+        <span class="terminal-title">productivity_stack.sh</span>
+      </div>
+      <div class="terminal-body">
+        <div><span class="t-prompt">❯ </span><span class="t-cmd">cat my_toolkit.txt</span></div>
+        <div><span class="t-comment"># === Stack của một nhà quản lý hiện đại ===</span></div>
+        <div><span class="t-output">✓ Local LLM      </span><span class="t-comment">→ Ollama + LLaMA 3, không tốn API cost</span></div>
+        <div><span class="t-output">✓ Python Scripts </span><span class="t-comment">→ Thu thập dữ liệu, tổng hợp báo cáo tự động</span></div>
+        <div><span class="t-output">✓ Docker         </span><span class="t-comment">→ Triển khai pipeline không cần DevOps</span></div>
+        <div><span class="t-output">✓ Prompt Design  </span><span class="t-comment">→ Ra lệnh cho AI như ra lệnh cho nhân viên giỏi</span></div>
+        <div><span class="t-output">✓ n8n / Make     </span><span class="t-comment">→ Kết nối mọi thứ không cần code phức tạp</span></div>
+        <div>&nbsp;</div>
+        <div><span class="t-prompt">❯ </span><span class="t-cmd">echo $RESULT</span></div>
+        <div><span class="t-success">→ Về nhà đúng 5h30 chiều. Mọi báo cáo đã tự chạy.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TOPICS / PILLARS -->
+<section id="topics">
+  <div class="container">
+    <p class="section-tag">// content.pillars</p>
+    <h2 class="section-title">Tôi Chia Sẻ Về Gì?</h2>
+    <p class="section-sub">Không lý thuyết. Chỉ những gì tôi đã làm thật sự, đang chạy thật sự.</p>
+
+    <div class="pillars-grid">
+      <div class="pillar-card">
+        <div class="pillar-icon">🤖</div>
+        <h3>Local LLM Cho Dân Văn Phòng</h3>
+        <p>Chạy AI ngay trên máy tính cá nhân — không lo rò rỉ dữ liệu, không tốn phí API. Ollama, LLaMA 3 và cách dùng trong công việc hàng ngày.</p>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-icon">⚡</div>
+        <h3>Tự Động Hóa Báo Cáo</h3>
+        <p>Python + AI để thu thập, xử lý và tổng hợp báo cáo tự động. Cái việc bạn tốn 3 giờ mỗi tuần có thể chạy trong 3 phút.</p>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-icon">🎯</div>
+        <h3>Prompt Engineering Thực Chiến</h3>
+        <p>Cách viết prompt để AI trả lời đúng ý lần đầu. Không phải kỹ thuật lý thuyết — là công thức tôi dùng hàng ngày tại văn phòng.</p>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-icon">🏢</div>
+        <h3>AI Cho Ngành Truyền Thống</h3>
+        <p>Ứng dụng AI thực tế trong Tài chính, Bất động sản, Vận tải, Logistics — nơi công nghệ vẫn còn là "vùng đất mới".</p>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-icon">🐳</div>
+        <h3>Docker & Pipeline Không Cần DevOps</h3>
+        <p>Một nhà quản lý cũng có thể triển khai workflow AI hoàn chỉnh. Tôi sẽ hướng dẫn từng bước, không giả định bạn biết code.</p>
+      </div>
+      <div class="pillar-card">
+        <div class="pillar-icon">🧩</div>
+        <h3>No-Code AI Workflow</h3>
+        <p>n8n, Make, Zapier kết hợp với AI — tạo pipeline tự động phức tạp mà không cần viết một dòng code nào.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AUDIENCE -->
+<section class="audience" id="audience">
+  <div class="container">
+    <p class="section-tag">// target.audience</p>
+    <h2 class="section-title">Dành Cho Bạn Nếu...</h2>
+    <p class="section-sub">Tôi không viết cho tất cả mọi người. Tôi viết cho những người này.</p>
+
+    <div class="audience-grid">
+      <div class="audience-card">
+        <div class="audience-emoji">📊</div>
+        <div>
+          <h4>Quản lý / Trưởng nhóm bận rộn</h4>
+          <p>Luôn trong trạng thái "quá nhiều việc, quá ít thời gian" — và muốn thay đổi điều đó bằng công nghệ.</p>
+        </div>
+      </div>
+      <div class="audience-card">
+        <div class="audience-emoji">💼</div>
+        <div>
+          <h4>Nhân viên văn phòng muốn nổi bật</h4>
+          <p>Biết dùng AI đúng cách = lợi thế cạnh tranh khổng lồ so với đồng nghiệp vẫn đang làm thủ công.</p>
+        </div>
+      </div>
+      <div class="audience-card">
+        <div class="audience-emoji">🏦</div>
+        <div>
+          <h4>Dân ngành truyền thống</h4>
+          <p>Tài chính, bất động sản, kế toán, vận tải — những ngành vẫn có cơ hội tự động hóa khổng lồ chưa ai khai thác.</p>
+        </div>
+      </div>
+      <div class="audience-card">
+        <div class="audience-emoji">🚀</div>
+        <div>
+          <h4>Người muốn học AI thực tế</h4>
+          <p>Đã chán nghe "AI sẽ thay đổi thế giới" — muốn biết cụ thể làm gì, dùng công cụ gì, áp dụng ngay tuần tới.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROMISE -->
+<section>
+  <div class="container">
+    <p class="section-tag">// my.promise</p>
+    <h2 class="section-title">Cam Kết Của Tôi</h2>
+    <p class="section-sub">Mỗi nội dung tôi chia sẻ phải vượt qua 3 bài kiểm tra này.</p>
+
+    <div class="promise-grid">
+      <div class="promise-item">
+        <div class="promise-num">01</div>
+        <h4>Đã Dùng Thật</h4>
+        <p>Tôi chỉ chia sẻ công cụ và kỹ thuật mà tôi đã dùng trong công việc thực tế — không review lý thuyết.</p>
+      </div>
+      <div class="promise-item">
+        <div class="promise-num">02</div>
+        <h4>Dùng Được Ngay</h4>
+        <p>Mỗi bài có thể áp dụng trong tuần này — không cần học thêm 3 tháng hay mua phần mềm đắt tiền.</p>
+      </div>
+      <div class="promise-item">
+        <div class="promise-num">03</div>
+        <h4>Không Cần Biết Code</h4>
+        <p>Nếu cần code, tôi giải thích từng dòng. Mục tiêu là bạn hiểu đủ để tự sửa, tự mở rộng.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" id="contact">
+  <div class="container">
+    <p class="section-tag">// connect.with.me</p>
+    <h2>Bắt Đầu Hành Trình<br/>AI Của Bạn Hôm Nay</h2>
+    <p>Follow tôi để không bỏ lỡ những workflow AI thực tế nhất dành cho dân văn phòng Việt Nam.</p>
+    <a href="#" class="btn-primary">Đăng Ký Nhận Newsletter →</a>
+
+    <div class="social-links">
+      <a href="#" class="social-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+        LinkedIn
+      </a>
+      <a href="#" class="social-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/></svg>
+        Twitter / X
+      </a>
+      <a href="#" class="social-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+        Instagram
+      </a>
+      <a href="#" class="social-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+        YouTube
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2025 <span>Prompt & Productivity</span> — AI Cho Dân Công Sở Việt Nam</p>
+  <p style="margin-top:0.5rem; font-size:0.72rem;">Làm ít hơn. Đạt nhiều hơn. Về nhà đúng giờ.</p>
+</footer>
+
+</body>
+</html>
